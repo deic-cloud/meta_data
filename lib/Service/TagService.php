@@ -753,6 +753,9 @@ class TagService {
 	 * @throws \RuntimeException when the owner's node refuses or cannot be reached
 	 */
 	public function updateFileKey(int $fileId, int $tagId, int $keyId, string $value, string $userId = ''): void {
+		if ($userId !== '') {
+			$this->refuseRecordedDoiChange($fileId, $tagId, $keyId, $value);
+		}
 		$loc = $userId !== '' ? $this->federatedLocation($fileId, $userId) : null;
 		if ($loc === null) {
 			$this->docKeyMapper->upsert($fileId, $tagId, $keyId, $value);
@@ -883,9 +886,43 @@ class TagService {
 		if ($tagId === null || $keyId === null) {
 			return 'Unknown tag or field';
 		}
+		try {
+			$this->refuseRecordedDoiChange((int)$node->getId(), $tagId, $keyId, $value);
+		} catch (\RuntimeException $e) {
+			return $e->getMessage();
+		}
 		$this->docKeyMapper->upsert((int)$node->getId(), $tagId, $keyId, $value);
 		$this->dispatcher?->dispatchTyped(new FileMetadataChangedEvent((int)$node->getId()));
 		return null;
+	}
+
+	/**
+	 * The DataCite record's doi, url and date are written by files_publish's
+	 * "Assign DOI" only (a server-side call, no user): a DOI there makes the
+	 * item read-only (files_picocms), so a user setting or clearing it would
+	 * freeze or unfreeze data. Writing the unchanged value is allowed (forms
+	 * save all their fields).
+	 *
+	 * @throws \RuntimeException
+	 */
+	private function refuseRecordedDoiChange(int $fileId, int $tagId, int $keyId, string $value): void {
+		$tag = $this->getTagById($tagId);
+		if ($tag === null || (string)$tag['name'] !== 'DataCite') {
+			return;
+		}
+		$key = $this->getKeyById($keyId);
+		if ($key === null || !in_array((string)$key['name'], ['doi', 'url', 'date'], true)) {
+			return;
+		}
+		$current = '';
+		foreach ($this->getFileKeys($fileId, $tagId) as $row) {
+			if ((int)($row['keyid'] ?? 0) === $keyId) {
+				$current = (string)($row['value'] ?? '');
+			}
+		}
+		if ($value !== $current) {
+			throw new \RuntimeException('The DOI fields are set by "Assign DOI" and cannot be edited');
+		}
 	}
 
 	// ── Cleanup ───────────────────────────────────────────────────────────────
