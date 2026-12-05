@@ -5,7 +5,7 @@
 	<name>Metadata Tags</name>
 	<summary>Add structured metadata tags to files and directories</summary>
 	<description>Define custom metadata schemas (tags with typed key/value fields) and attach them to files. Search and filter files by metadata values.</description>
-	<version>1.0.21</version>
+	<version>1.0.22</version>
 	<licence>agpl</licence>
 	<author mail="cbri@dtu.dk">Christian Brinch, DTU</author>
 	<namespace>MetaData</namespace>
@@ -15,6 +15,9 @@
 		<nextcloud min-version="28" max-version="35"/>
 		<php min-version="8.2"/>
 	</dependencies>
+	<commands>
+		<command>OCA\MetaData\Command\UserMove</command>
+	</commands>
 	<navigations>
 		<navigation>
 			<name>Metadata</name>
