@@ -8,7 +8,7 @@ Authors: Christian Brinch, DTU and Frederik Orellana, DTU (frederik@orellana.dk)
 
 `meta_data` lets users define named tag schemas — each tag has a set of typed key/value fields — and attach them to files and directories. Files can be searched and filtered by metadata values from the Nextcloud unified search bar.
 
-Tags appear as chips in the Files app sidebar and file list (via `systemtags:node:updated`). In a ScienceData sharded deployment with `files_sharding`, tag schemas are propagated across nodes so that federated-share files carry the same tags on every node. Tag identity across nodes is resolved by name, not by systemtag ID (IDs differ per node).
+Tags appear as chips in the Files app sidebar and file list (via `systemtags:node:updated`). In a sharded deployment with `files_sharding`, tag schemas are propagated across nodes so that federated-share files carry the same tags on every node. Tag identity across nodes is resolved by name, not by systemtag ID (IDs differ per node).
 
 **Location.** The Metadata tab starts with the file's full path in the user's tree and an *Open folder* link (the folder opens with the file selected) - the one place a search result (Files' "Search everywhere", which lists bare names) shows where the file lives. When the item has a public link, a *Public link and catalog listing* link next to it opens files_sharding's public-link dialog (`OCA.FilesSharding.showPublicLinkDialog`), where the item is listed in or removed from the public catalogue - a shortcut to the one place this is done, shown only when files_sharding provides the dialog.
 
